@@ -27,7 +27,7 @@
     },
     {
       "key": "levilamina:levilamina",
-      "softwareSlug": "levilamina",
+      "loaderSlug": "levilamina",
       "label": "LeviLamina",
       "path": "templates/levilamina.yml"
     }

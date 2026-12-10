@@ -4,7 +4,7 @@ A collection of copyable GitHub Actions build templates for Minecraft Bedrock
 server plugins and LeviLamina mods, maintained by BedrockNexus and community
 contributors.
 
-| Software | Builder | Toolchain | Template |
+| Software or mod loader | Builder | Toolchain | Template |
 | --- | --- | --- | --- |
 | Axolotl-PM 5 | AxolotlBucketLabs DevTools `4.0.4` | PHP 8.4 | [axolotl.yml](templates/axolotl.yml) |
 | Altay 5 | Pharynx `0.3.8` | PHP 8.1 | [altay.yml](templates/altay.yml) |
@@ -13,7 +13,7 @@ contributors.
 
 ## Use a template
 
-1. Choose the template for your server software.
+1. Choose the template for your server software or mod loader.
 2. Replace `{{package_name}}` with your plugin's file basename, such as `MyPlugin`.
 3. Copy the file into your plugin repository at
    `.github/workflows/bedrocknexus-publish.yml`.
@@ -102,6 +102,6 @@ verification.
 ## Contribute
 
 Submit a pull request to improve a template or add support for another server
-software. See [CONTRIBUTING.md](CONTRIBUTING.md).
+software or mod loader. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT licensed. Referenced tools retain their own licenses.

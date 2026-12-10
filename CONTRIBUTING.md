@@ -1,12 +1,13 @@
 # Contributing templates
 
-Edit the YAML files directly in `templates/`. For a new server software, add a
-complete copyable template, an entry in `templates/index.json`, and a row in the
-README with its builder and runtime requirements. The corresponding server
-software slug must already exist in Hub.
+Edit the YAML files directly in `templates/`. For a new server software or mod
+loader, add a complete copyable template, an entry in `templates/index.json`, and
+a row in the README with its builder and runtime requirements. Plugin templates
+name a `softwareSlug`; mod templates name a `loaderSlug` instead. That server
+software or mod loader must already exist in Hub.
 
-Keep each index `key` stable: existing plugin selections refer to it. A key must
-not be reassigned to another server software. YAML paths must be direct files
+Keep each index `key` stable: existing plugin and mod selections refer to it. A
+key must not be reassigned to another server software or mod loader. YAML paths must be direct files
 under `templates/`, and labels must contain 3–80 characters. Removing an index
 entry retires it from new selection/installation after refresh; previously
 installed workflows keep their recorded revision.
