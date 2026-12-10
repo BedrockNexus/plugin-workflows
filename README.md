@@ -1,13 +1,15 @@
 # Plugin workflow templates
 
 A collection of copyable GitHub Actions build templates for Minecraft Bedrock
-server plugins, maintained by BedrockNexus and community contributors.
+server plugins and LeviLamina mods, maintained by BedrockNexus and community
+contributors.
 
-| Server software | Builder | PHP | Template |
+| Software | Builder | Toolchain | Template |
 | --- | --- | --- | --- |
-| Axolotl-PM 5 | AxolotlBucketLabs DevTools `4.0.4` | 8.4 | [axolotl.yml](templates/axolotl.yml) |
-| Altay 5 | Pharynx `0.3.8` | 8.1 | [altay.yml](templates/altay.yml) |
-| Falcon | CMake with the runner's GCC, [Falcon PluginAPI](https://github.com/Falcon-MC/PluginAPI) | — | [falcon.yml](templates/falcon.yml) |
+| Axolotl-PM 5 | AxolotlBucketLabs DevTools `4.0.4` | PHP 8.4 | [axolotl.yml](templates/axolotl.yml) |
+| Altay 5 | Pharynx `0.3.8` | PHP 8.1 | [altay.yml](templates/altay.yml) |
+| Falcon | CMake, [Falcon PluginAPI](https://github.com/Falcon-MC/PluginAPI) | The runner's GCC | [falcon.yml](templates/falcon.yml) |
+| LeviLamina | xmake with levibuildscript | clang-cl (LLVM 22) | [levilamina.yml](templates/levilamina.yml) |
 
 ## Use a template
 
@@ -36,9 +38,10 @@ for Hub's managed build-selection gate.
 
 ## Build and artifact conventions
 
-- Templates expect `plugin.yml` and `src/` at the repository root.
-- Upload one artifact named `plugin-package`, containing only the plugin file.
-  Keep metadata, logs and additional files in separate artifacts.
+- Plugin templates expect `plugin.yml` and `src/` at the repository root.
+- Upload one artifact named `plugin-package`, containing only the plugin file
+  (for mods, one ZIP per target). Keep metadata, logs and additional files in
+  separate artifacts.
 - Use read-only repository permissions, hosted runners and pinned build tools.
 - Builds produce artifacts; BedrockNexus handles moderation and approved release
   publication separately.
@@ -65,9 +68,6 @@ so the artifact is one file, `{{package_name}}.zip`, which contains the folder
 the repository has one. Unzip it into the server's `plugins/` directory. The
 library is built on `ubuntu-latest` and runs on Linux x86-64 servers only.
 
-The template passed workflow linting and Hub's template validator. Hosted
-Axolotl builds and actual server behavior still need verification.
-
 The Altay template installs PHP from Altay's own binaries and builds with
 Pharynx. Libraries come from Composer: commit `composer.lock` with
 `composer.json`, and declare the plugin's `src/` in its `autoload` section, since
@@ -75,6 +75,29 @@ Pharynx takes source paths from Composer when a `composer.json` is present.
 Composer virions are shaded into the plugin namespace. Plugins without a
 `composer.json` build from `src/` directly. `src-namespace-prefix` in
 `plugin.yml` is not supported.
+
+### LeviLamina mods
+
+The LeviLamina template expects the layout of
+[levilamina-mod-template](https://github.com/LiteLDev/levilamina-mod-template):
+`xmake.lua` with the `@levibuildscript/modpacker` rule and `manifest.json` at
+the repository root. It builds each target listed in `MOD_TARGETS` (`client`
+for the game, `server` for Bedrock Dedicated Server; both by default) and
+uploads `plugin-package` with one ZIP per target, named
+`<package_name>-client.zip` and `<package_name>-server.zip`. Each ZIP holds the
+mod's DLL, its PDB and the filled-in `manifest.json` at its root.
+
+modpacker takes the mod version from the latest `vX.Y.Z` tag, so the template
+checks out the full history. Pin the LeviLamina version in `xmake.lua`
+(`add_requires("levilamina x.y.z", ...)`) so builds don't move to a new game
+version on their own.
+
+The template does not include or download LeviLamina for players. BedrockNexus
+mods are not official LeviMC products.
+
+The Axolotl and LeviLamina templates passed workflow linting and Hub's template
+validator. Hosted builds and actual game and server behavior still need
+verification.
 
 ## Contribute
 

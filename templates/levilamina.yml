@@ -1,0 +1,88 @@
+# Copy into the mod repository. Hub replaces {{package_name}} on installation.
+# Builds a LeviLamina mod the way LiteLDev/levilamina-mod-template does
+# (xmake, clang-cl, levibuildscript's modpacker) for the game (client) and the
+# server, and uploads one ZIP per target in the plugin-package artifact.
+name: BedrockNexus Publish
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # Remove the target your mod does not support: "client" is the game,
+      # "server" is Bedrock Dedicated Server.
+      MOD_TARGETS: client server
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out mod source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          # modpacker reads the version from the latest v1.2.3 tag.
+          fetch-depth: 0
+
+      - name: Set up xmake
+        uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a # v1.2.5
+
+      - name: Cache xmake packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/AppData/Local/.xmake
+          key: xmake-${{ hashFiles('xmake.lua') }}
+          restore-keys: xmake-
+
+      - name: Set up LLVM
+        uses: ZhongRuoyu/setup-llvm@eea6238baf53d41c1615923680d7a738da584318 # v0.2.0
+        with:
+          llvm-version: 22
+
+      - name: Update package repositories
+        run: xmake repo -u
+
+      - name: Build and pack each target
+        env:
+          PACKAGE_NAME: '{{package_name}}'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $targets = @($env:MOD_TARGETS -split '\s+' | Where-Object { $_ })
+          if ($targets.Count -eq 0) { throw 'MOD_TARGETS lists no targets.' }
+          foreach ($target in $targets) {
+            if ($target -notin @('client', 'server')) {
+              throw "Unknown target '$target': use client and/or server."
+            }
+            if (Test-Path bin) { Remove-Item bin -Recurse -Force }
+            xmake f -c -a x64 -m release -p windows "--target_type=$target" -y
+            if ($LASTEXITCODE -ne 0) { throw "Configuring the $target build failed." }
+            xmake -y
+            if ($LASTEXITCODE -ne 0) { throw "The $target build failed." }
+            # modpacker writes bin/<mod name>/ with the DLL, its PDB and manifest.json.
+            $mods = @(Get-ChildItem bin -Directory)
+            if ($mods.Count -ne 1) {
+              throw "Expected one mod folder in bin/ for $target, found $($mods.Count)."
+            }
+            if (-not (Test-Path (Join-Path $mods[0].FullName 'manifest.json'))) {
+              throw "The $target build has no manifest.json; keep it at the repository root."
+            }
+            $zip = Join-Path dist "$env:PACKAGE_NAME-$target.zip"
+            7z a -tzip $zip (Join-Path $mods[0].FullName '*')
+            if ($LASTEXITCODE -ne 0) { throw "Packing the $target build failed." }
+          }
+
+      - name: Upload mod for build selection
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: plugin-package
+          path: dist/*.zip
+          if-no-files-found: error

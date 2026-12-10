@@ -24,6 +24,12 @@
       "softwareSlug": "falcon",
       "label": "Falcon (C++)",
       "path": "templates/falcon.yml"
+    },
+    {
+      "key": "levilamina:levilamina",
+      "softwareSlug": "levilamina",
+      "label": "LeviLamina",
+      "path": "templates/levilamina.yml"
     }
   ]
 }
