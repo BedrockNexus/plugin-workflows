@@ -7,6 +7,7 @@ contributors.
 | Software or mod loader | Builder | Toolchain | Template |
 | --- | --- | --- | --- |
 | Axolotl-PM 5 | AxolotlBucketLabs DevTools `4.0.4` | PHP 8.4 | [axolotl.yml](templates/axolotl.yml) |
+| Axolotl-PM 5 | Pharynx `0.3.8` | PHP 8.4 | [axolotl-pharynx.yml](templates/axolotl-pharynx.yml) |
 | Altay 5 | Pharynx `0.3.8` | PHP 8.1 | [altay.yml](templates/altay.yml) |
 | Falcon | CMake, [Falcon PluginAPI](https://github.com/Falcon-MC/PluginAPI) | The runner's GCC | [falcon.yml](templates/falcon.yml) |
 | LeviLamina | xmake with levibuildscript | clang-cl (LLVM 22) | [levilamina.yml](templates/levilamina.yml) |
@@ -67,6 +68,14 @@ so the artifact is one file, `{{package_name}}.zip`, which contains the folder
 `{{package_name}}/` with `plugin.json`, `lib<main>.so` and `resource_pack/` if
 the repository has one. Unzip it into the server's `plugins/` directory. The
 library is built on `ubuntu-latest` and runs on Linux x86-64 servers only.
+
+The Axolotl (Pharynx) template is an alternative to the DevTools template for
+plugins that build with [Pharynx](https://github.com/SOF3/pharynx). Libraries
+come from Composer only: commit `composer.lock` and declare `src/` in
+`autoload`; `.poggit.yml` and `virions/` are not read. The template stubs every
+package that an installed package replaces (such as `pocketmine/pocketmine-mp`,
+which Axolotl-PM replaces), since Pharynx looks for their `composer.json`, and
+gzips the phar's files because Pharynx stores them uncompressed.
 
 The Altay template installs PHP from Altay's own binaries and builds with
 Pharynx. Libraries come from Composer: commit `composer.lock` with

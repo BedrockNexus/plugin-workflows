@@ -1,0 +1,106 @@
+# Copy into the plugin repository. Hub replaces {{package_name}} on installation.
+name: BedrockNexus Publish
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out plugin source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP for Axolotl-PM 5
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+        with:
+          php-version: '8.4'
+          install-path: ../bin
+          pm-version-major: '5'
+
+      - name: Check PHP syntax
+        run: find src -name '*.php' -print0 | xargs -0 -r -n1 php -l
+
+      - name: Check Composer lockfile
+        if: hashFiles('composer.json') != ''
+        run: |
+          if [[ ! -f composer.lock ]]; then
+            echo "::error::composer.json is present but composer.lock is not committed."
+            exit 1
+          fi
+
+      - name: Install Composer dependencies and stub replaced packages
+        if: hashFiles('composer.json') != ''
+        run: |
+          composer install --no-interaction --no-progress --ignore-platform-reqs
+          php -r '
+            $installed = json_decode(file_get_contents("vendor/composer/installed.json"), true);
+            foreach ($installed["packages"] as $package) {
+              foreach (array_keys($package["replace"] ?? []) as $name) {
+                if (substr_count($name, "/") !== 1 || is_dir("vendor/$name")) {
+                  continue;
+                }
+                mkdir("vendor/$name", 0777, true);
+                file_put_contents("vendor/$name/composer.json", "{}");
+              }
+            }
+          '
+
+      - name: Download Pharynx
+        env:
+          PHARYNX_URL: https://github.com/SOF3/pharynx/releases/download/0.3.8/pharynx.phar
+          PHARYNX_SHA256: de84964df51d595a9d521ee42df010cf6e817b1e5ceef17de6ef884c41b28133
+        run: |
+          curl -fsSL "$PHARYNX_URL" -o "$RUNNER_TEMP/pharynx.phar"
+          echo "$PHARYNX_SHA256  $RUNNER_TEMP/pharynx.phar" | sha256sum -c -
+
+      - name: Build plugin with Pharynx
+        env:
+          COMPOSER_PROJECT: ${{ hashFiles('composer.json') != '' }}
+        run: |
+          BUILD_ARGS=(-i .)
+          if [[ "$COMPOSER_PROJECT" == 'true' ]]; then
+            BUILD_ARGS+=(-c)
+          fi
+          php -dphar.readonly=0 "$RUNNER_TEMP/pharynx.phar" "${BUILD_ARGS[@]}" -p="$RUNNER_TEMP/plugin.phar"
+          test -s "$RUNNER_TEMP/plugin.phar"
+
+      - name: Compress the plugin file
+        run: |
+          php -dphar.readonly=0 -r '
+            if (!Phar::canCompress(Phar::GZ)) {
+              fwrite(STDERR, "::error::This PHP build cannot gzip-compress phars (zlib missing).\n");
+              exit(1);
+            }
+            $phar = new Phar($argv[1]);
+            $phar->startBuffering();
+            $phar->compressFiles(Phar::GZ);
+            $phar->stopBuffering();
+          ' "$RUNNER_TEMP/plugin.phar"
+          test -s "$RUNNER_TEMP/plugin.phar"
+
+      - name: Stage the plugin file
+        env:
+          OUTPUT_PHAR: 'dist/{{package_name}}.phar'
+        run: |
+          mkdir -p dist
+          cp -- "$RUNNER_TEMP/plugin.phar" "$OUTPUT_PHAR"
+
+      - name: Upload plugin for build selection
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: plugin-package
+          path: 'dist/{{package_name}}.phar'
+          if-no-files-found: error

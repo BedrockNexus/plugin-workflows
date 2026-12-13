@@ -8,6 +8,12 @@
       "path": "templates/axolotl.yml"
     },
     {
+      "key": "axolotl:axolotl-pharynx",
+      "softwareSlug": "axolotl",
+      "label": "Axolotl (Pharynx)",
+      "path": "templates/axolotl-pharynx.yml"
+    },
+    {
       "key": "quark:quark",
       "softwareSlug": "quark",
       "label": "Quark",
