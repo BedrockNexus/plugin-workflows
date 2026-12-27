@@ -6,7 +6,7 @@ contributors.
 
 | Software or mod loader | Builder | Toolchain | Template |
 | --- | --- | --- | --- |
-| Axolotl-PM 5 | AxolotlBucketLabs DevTools `4.2.0` | PHP 8.4 | [axolotl.yml](templates/axolotl.yml) |
+| Axolotl-PM 5 | AxolotlBucketLabs DevTools `4.3.0` | PHP 8.4 | [axolotl.yml](templates/axolotl.yml) |
 | Altay 5 | Pharynx `0.3.8` | PHP 8.1 | [altay.yml](templates/altay.yml) |
 | Falcon | CMake, [Falcon PluginAPI](https://github.com/Falcon-MC/PluginAPI) | The runner's GCC | [falcon.yml](templates/falcon.yml) |
 | LeviLamina | xmake with levibuildscript | clang-cl (LLVM 22) | [levilamina.yml](templates/levilamina.yml) |
@@ -51,7 +51,7 @@ The Axolotl template builds plugins with `plugin.yml` and `src/`. Commit
 `"autoload": {"classmap": ["src"]}` mapping. DevTools uses the locked packages,
 resolves replacements without placeholder files and compresses the PHAR entries.
 Libraries with one named PSR-4 or namespace-based PSR-0 mapping can be bundled
-without Virion metadata. See the [supported layouts](https://github.com/AxolotlBucketLabs/DevTools/blob/b5331500e965ece802a81a066045340b625ac41b/docs/dependencies.md#composer-preparation).
+without Virion metadata. See the [supported layouts](https://github.com/AxolotlBucketLabs/DevTools/blob/950edd29601275212a9cca5b1f57d705c06b3dba/docs/dependencies.md#composer-preparation).
 
 The template uses `.devtools-virions/` for prepared packages and leaves a
 committed `virions/` folder unused. Root classmap builds skip `.poggit.yml`
